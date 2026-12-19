@@ -1,0 +1,306 @@
+╔══════════════════════════════════════════════════════════════╗
+║                                                              ║
+║               STUDYSPACE - SETUP GUIDE                       ║
+║           Student Authentication & Profile System            ║
+║                                                              ║
+╚══════════════════════════════════════════════════════════════╝
+
+📋 PREREQUISITES
+└─ XAMPP installed on your system
+└─ Web browser (Chrome, Firefox, Safari, Edge)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔧 INSTALLATION STEPS
+
+STEP 1: START XAMPP
+┌────────────────────────────────────────────────────────────┐
+│ 1. Open XAMPP Control Panel                               │
+│ 2. Click "Start" button for Apache                        │
+│ 3. Click "Start" button for MySQL                         │
+│ 4. Wait for both to show running status (green)           │
+└────────────────────────────────────────────────────────────┘
+
+STEP 2: PLACE PROJECT FILES
+┌────────────────────────────────────────────────────────────┐
+│ Copy the entire "studyspace" folder to:                   │
+│                                                            │
+│ Windows:  C:\xampp\htdocs\                                │
+│ Mac:      /Applications/XAMPP/htdocs/                     │
+│ Linux:    /opt/lampp/htdocs/                              │
+└────────────────────────────────────────────────────────────┘
+
+STEP 3: CREATE DATABASE
+┌────────────────────────────────────────────────────────────┐
+│ 1. Open browser                                            │
+│ 2. Go to: http://localhost/phpmyadmin                     │
+│ 3. Click "New" in left sidebar                            │
+│ 4. Database name: studyspace_db                           │
+│ 5. Collation: utf8mb4_unicode_ci                          │
+│ 6. Click "Create"                                          │
+└────────────────────────────────────────────────────────────┘
+
+STEP 4: IMPORT DATABASE SCHEMA
+┌────────────────────────────────────────────────────────────┐
+│ 1. Click on "studyspace_db" database                      │
+│ 2. Click "Import" tab at top                              │
+│ 3. Click "Choose File"                                     │
+│ 4. Navigate to: studyspace/database/studyspace.sql        │
+│ 5. Select the file and click "Open"                       │
+│ 6. Scroll down and click "Go"                             │
+│ 7. Wait for success message ✓                             │
+└────────────────────────────────────────────────────────────┘
+
+STEP 5: ACCESS APPLICATION
+┌────────────────────────────────────────────────────────────┐
+│ Open browser and go to:                                    │
+│                                                            │
+│        http://localhost/studyspace/                       │
+│                                                            │
+│ You'll be redirected to the login page                    │
+└────────────────────────────────────────────────────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+👤 TEST ACCOUNT
+
+A sample student account is already created:
+
+    Email:    student@example.com
+    Password: password123
+
+Use this to login immediately and test the application!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎯 WHAT YOU CAN DO
+
+✓ Register New Account
+  └─ http://localhost/studyspace/auth/register.php
+  └─ Fill required fields (name, email, password)
+  └─ Optional: college, course, branch, semester
+  └─ Automatic login after registration
+
+✓ Login to Dashboard
+  └─ http://localhost/studyspace/auth/login.php
+  └─ Enter email and password
+  └─ Check "Remember Me" (optional)
+  └─ Access personalized dashboard
+
+✓ View Profile
+  └─ Click "My Profile" in sidebar
+  └─ See all your information
+  └─ Check account creation date
+
+✓ Edit Profile
+  └─ Click "Edit Profile" button
+  └─ Update personal information
+  └─ Upload profile photo (Max 2MB)
+  └─ Supported: JPG, PNG, WebP
+  └─ Add bio (Max 255 characters)
+
+✓ Change Password
+  └─ Go to Profile → Change Password
+  └─ Enter current password
+  └─ Set new password (min 8 characters)
+  └─ Confirm new password
+
+✓ Logout Securely
+  └─ Click profile dropdown → Logout
+  └─ Or click Logout in sidebar
+  └─ Session completely destroyed
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔍 VERIFY INSTALLATION
+
+After setup, verify these work:
+
+□ Home page redirects to login
+□ Can access registration page
+□ Can login with test account
+□ Dashboard loads with profile info
+□ Can view profile page
+□ Can edit profile
+□ Can upload profile photo
+□ Can change password
+□ Logout works correctly
+□ Cannot access dashboard after logout
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⚠️  TROUBLESHOOTING
+
+Problem: "Database connection failed"
+Solution:
+  → Check MySQL is running in XAMPP
+  → Verify database "studyspace_db" exists
+  → Check config/database.php settings
+
+Problem: "Cannot access page" or "404 Not Found"
+Solution:
+  → Verify Apache is running in XAMPP
+  → Check folder is in htdocs
+  → Confirm URL: http://localhost/studyspace/
+  → Clear browser cache
+
+Problem: "Profile photo upload failed"
+Solution:
+  → Check file size (must be under 2MB)
+  → Use only JPG, PNG, or WebP format
+  → Verify folder: assets/uploads/profile_photos/
+  → Check folder permissions (755)
+
+Problem: "Session issues" or "Logged out automatically"
+Solution:
+  → Clear browser cookies
+  → Restart Apache in XAMPP
+  → Close all browser tabs and retry
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📂 PROJECT STRUCTURE
+
+studyspace/
+├── assets/
+│   ├── css/style.css                 ← Styling
+│   ├── js/script.js                  ← JavaScript
+│   └── uploads/profile_photos/       ← Photo storage
+├── auth/
+│   ├── login.php                     ← Login page
+│   ├── register.php                  ← Registration
+│   └── logout.php                    ← Logout handler
+├── config/
+│   └── database.php                  ← DB connection
+├── dashboard/
+│   └── index.php                     ← Main dashboard
+├── database/
+│   └── studyspace.sql                ← Import this!
+├── includes/
+│   ├── auth_check.php                ← Session check
+│   ├── functions.php                 ← Utilities
+│   ├── header.php                    ← HTML head
+│   ├── footer.php                    ← HTML footer
+│   └── navbar.php                    ← Navigation
+├── profile/
+│   ├── index.php                     ← View profile
+│   ├── edit.php                      ← Edit profile
+│   └── change_password.php           ← Password change
+├── index.php                         ← Landing page
+├── README.md                         ← Full documentation
+├── QUICK_START.md                    ← Quick guide
+└── .htaccess                         ← Security config
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔒 SECURITY FEATURES
+
+✓ Password hashing (bcrypt)
+✓ SQL injection prevention (prepared statements)
+✓ CSRF protection on all forms
+✓ XSS prevention (output escaping)
+✓ Secure session handling
+✓ Protected routes (authentication required)
+✓ File upload validation
+✓ MIME type checking
+✓ Session ID regeneration
+✓ HTTP-only cookies
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎨 FEATURES
+
+✓ Modern, responsive design
+✓ Bootstrap 5 UI framework
+✓ Clean dashboard layout
+✓ Sidebar navigation
+✓ Profile photo upload
+✓ Account management
+✓ Flash messages
+✓ Form validation
+✓ Error handling
+✓ Mobile-friendly
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🚀 COMING SOON
+
+Future modules will include:
+
+□ My Syllabus - Track subjects and topics
+□ Focus Room - Pomodoro study timer
+□ Academic Calendar - Manage assignments
+□ Study Insights - Performance analytics
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📧 IMPORTANT URLS
+
+Application:  http://localhost/studyspace/
+phpMyAdmin:   http://localhost/phpmyadmin
+Login:        http://localhost/studyspace/auth/login.php
+Register:     http://localhost/studyspace/auth/register.php
+Dashboard:    http://localhost/studyspace/dashboard/
+Profile:      http://localhost/studyspace/profile/
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ CHECKLIST
+
+Before you start:
+□ XAMPP installed
+□ Apache running (green status)
+□ MySQL running (green status)
+□ Browser ready
+
+Installation:
+□ Files copied to htdocs
+□ Database created (studyspace_db)
+□ SQL file imported successfully
+□ No error messages
+
+Testing:
+□ Home page works
+□ Login page accessible
+□ Test account works
+□ Dashboard loads
+□ Can navigate sidebar
+□ Profile page works
+□ Can logout
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📚 DOCUMENTATION
+
+For detailed information, see:
+  → README.md          (Complete documentation)
+  → QUICK_START.md     (5-minute setup guide)
+  → SETUP_GUIDE.txt    (This file)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+💡 TIPS
+
+1. Keep Apache and MySQL running while using the app
+2. Use strong passwords (min 8 characters)
+3. Upload clear profile photos (Max 2MB)
+4. Complete your profile for best experience
+5. Check README.md for advanced features
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎓 READY TO START!
+
+1. Start XAMPP (Apache + MySQL)
+2. Import database SQL file
+3. Open http://localhost/studyspace/
+4. Login or register
+5. Explore your dashboard!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+                      Happy Studying! 📚✨
+
+              StudySpace - Your Academic Companion
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
