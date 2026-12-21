@@ -4,7 +4,7 @@ require_once '../config/database.php';
 require_once '../includes/functions.php';
 
 $user_id = $_SESSION['user_id'];
-$current_user = get_current_user($pdo);
+$current_user = get_logged_in_user($pdo);
 
 // Get overall statistics
 $stats = get_overall_stats($pdo, $user_id);

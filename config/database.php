@@ -1,14 +1,18 @@
 <?php
 // Database configuration
 define('DB_HOST', 'localhost');
+define('DB_PORT', '3307');
 define('DB_NAME', 'studyspace_db');
 define('DB_USER', 'root');
 define('DB_PASS', '');
 
+// Set timezone to match system
+date_default_timezone_set('Asia/Kolkata'); // Change this to your timezone
+
 // Create PDO connection
 try {
     $pdo = new PDO(
-        "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4",
+        "mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . DB_NAME . ";charset=utf8mb4",
         DB_USER,
         DB_PASS,
         [

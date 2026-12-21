@@ -23,7 +23,7 @@ for ($i = 6; $i >= 0; $i--) {
 
 $page_title = 'Study Statistics';
 $css_path = '../assets/css/style.css';
-$active_page = 'focus';
+$active_page = 'study_insights';
 include '../includes/header.php';
 ?>
 

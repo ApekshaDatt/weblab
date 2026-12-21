@@ -3,7 +3,7 @@ require_once '../includes/auth_check.php';
 require_once '../config/database.php';
 require_once '../includes/functions.php';
 
-$current_user = get_current_user($pdo);
+$current_user = get_logged_in_user($pdo);
 $profile_photo = get_profile_photo($current_user['profile_photo']);
 
 $page_title = 'My Profile';

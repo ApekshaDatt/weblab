@@ -91,7 +91,7 @@ function verify_csrf_token($token) {
 /**
  * Get current user data
  */
-function get_current_user($pdo) {
+function get_logged_in_user($pdo) {
     if (!isset($_SESSION['user_id'])) {
         return null;
     }
@@ -171,7 +171,6 @@ function get_profile_photo($photo_path) {
 function format_date($date) {
     return date('F j, Y', strtotime($date));
 }
-?>
 
 // ============================================
 // SYLLABUS MANAGEMENT FUNCTIONS (Part 2)

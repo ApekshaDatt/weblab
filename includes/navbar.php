@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/functions.php';
 
-$current_user = get_current_user($pdo);
+$current_user = get_logged_in_user($pdo);
 $profile_photo = get_profile_photo($current_user['profile_photo'] ?? '');
 ?>
 
@@ -25,9 +25,8 @@ $profile_photo = get_profile_photo($current_user['profile_photo'] ?? '');
         <a href="../calendar/index.php" class="sidebar-link <?php echo $active_page == 'calendar' ? 'active' : ''; ?>">
             <i class="bi bi-calendar-event"></i> Academic Calendar
         </a>
-        <a href="#" class="sidebar-link disabled">
+        <a href="../focus/session_statistics.php" class="sidebar-link <?php echo $active_page == 'study_insights' ? 'active' : ''; ?>">
             <i class="bi bi-graph-up"></i> Study Insights
-            <span class="badge bg-secondary ms-2">Soon</span>
         </a>
         <a href="../profile/index.php" class="sidebar-link <?php echo $active_page == 'profile' ? 'active' : ''; ?>">
             <i class="bi bi-person"></i> My Profile

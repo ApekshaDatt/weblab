@@ -114,3 +114,39 @@ document.addEventListener('DOMContentLoaded', function() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 });
+
+    
+    // Live date and time update with server time awareness
+    function updateDateTime() {
+        const dateElements = document.querySelectorAll('.live-date');
+        const timeElements = document.querySelectorAll('.live-time');
+        
+        // Use client's system date/time
+        const now = new Date();
+        
+        // Format date: Saturday, December 20, 2026
+        const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        const dateString = now.toLocaleDateString('en-US', dateOptions);
+        
+        // Format time: 12:34:56 AM
+        const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+        const timeString = now.toLocaleTimeString('en-US', timeOptions);
+        
+        dateElements.forEach(el => {
+            if (el.textContent !== dateString) {
+                el.textContent = dateString;
+            }
+        });
+        timeElements.forEach(el => {
+            if (el.textContent !== timeString) {
+                el.textContent = timeString;
+            }
+        });
+    }
+    
+    // Update immediately and then every second
+    if (document.querySelector('.live-date') || document.querySelector('.live-time')) {
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+    }
+});

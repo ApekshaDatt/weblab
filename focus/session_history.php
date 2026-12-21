@@ -80,6 +80,15 @@ include '../includes/header.php';
                 <h2><i class="bi bi-clock-history"></i> Study History</h2>
                 <div>
                     <a href="session_statistics.php" class="btn btn-outline-primary">
+                        <i class="bi bi-graph-up"></i> Study Insights
+                    </a>
+                    <a href="index.php" class="btn btn-primary">
+                        <i class="bi bi-play-fill"></i> Start Session
+                    </a>
+                </div>
+            </div>
+                <div>
+                    <a href="session_statistics.php" class="btn btn-outline-primary">
                         <i class="bi bi-graph-up"></i> Statistics
                     </a>
                     <a href="index.php" class="btn btn-primary">

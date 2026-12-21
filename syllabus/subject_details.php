@@ -124,7 +124,7 @@ include '../includes/header.php';
                         <div class="progress">
                             <div class="progress-bar bg-<?php echo get_progress_color($subject_stats['progress']); ?>" 
                                  role="progressbar" 
-                                 style="width: <?php echo $subject_stats['progress']; %>%">
+                                 style="width: <?php echo $subject_stats['progress']; ?>%">
                             </div>
                         </div>
                     </div>

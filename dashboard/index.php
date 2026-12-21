@@ -3,7 +3,7 @@ require_once '../includes/auth_check.php';
 require_once '../config/database.php';
 require_once '../includes/functions.php';
 
-$current_user = get_current_user($pdo);
+$current_user = get_logged_in_user($pdo);
 $profile_photo = get_profile_photo($current_user['profile_photo']);
 
 // Get syllabus overview stats
@@ -35,72 +35,70 @@ include '../includes/header.php';
             <div class="welcome-header">
                 <div>
                     <h1>Welcome back, <?php echo escape($current_user['full_name']); ?>! 👋</h1>
-                    <p class="text-muted">Ready to make today productive? Let's achieve your academic goals together.</p>
+                    <p class="text-muted">
+                        <i class="bi bi-calendar"></i> <span class="live-date"><?php echo date('l, F j, Y'); ?></span>
+                        • <i class="bi bi-clock"></i> <span class="live-time"><?php echo date('h:i:s A'); ?></span>
+                        <br>Ready to make today productive? Let's achieve your academic goals together.
+                    </p>
                 </div>
             </div>
             
             <!-- Profile Summary Card -->
             <div class="row mt-4">
-                <div class="col-lg-8">
+                <div class="col-lg-4">
                     <div class="card dashboard-card">
                         <div class="card-body">
-                            <div class="d-flex align-items-center mb-4">
+                            <div class="text-center mb-3">
                                 <img src="<?php echo escape($profile_photo); ?>" alt="Profile" class="profile-avatar-large">
-                                <div class="ms-3">
-                                    <h3 class="mb-1"><?php echo escape($current_user['full_name']); ?></h3>
-                                    <p class="text-muted mb-1"><?php echo escape($current_user['email']); ?></p>
-                                    <?php if (!empty($current_user['college_name'])): ?>
-                                        <p class="text-muted mb-0">
-                                            <i class="bi bi-building"></i> <?php echo escape($current_user['college_name']); ?>
-                                        </p>
-                                    <?php endif; ?>
-                                </div>
+                            </div>
+                            <div class="text-center">
+                                <h4 class="mb-1"><?php echo escape($current_user['full_name']); ?></h4>
+                                <p class="text-muted mb-2"><?php echo escape($current_user['email']); ?></p>
+                                <?php if (!empty($current_user['college_name'])): ?>
+                                    <p class="text-muted mb-0"><small>
+                                        <i class="bi bi-building"></i> <?php echo escape($current_user['college_name']); ?>
+                                    </small></p>
+                                <?php endif; ?>
                             </div>
                             
-                            <div class="row">
+                            <hr>
+                            
+                            <div class="row text-center">
                                 <?php if (!empty($current_user['course'])): ?>
-                                <div class="col-md-4 mb-3">
-                                    <div class="info-item">
-                                        <i class="bi bi-journal-code text-primary"></i>
-                                        <div>
-                                            <small class="text-muted">Course</small>
-                                            <p class="mb-0"><?php echo escape($current_user['course']); ?></p>
-                                        </div>
-                                    </div>
+                                <div class="col-12 mb-2">
+                                    <small class="text-muted">Course</small>
+                                    <p class="mb-0"><strong><?php echo escape($current_user['course']); ?></strong></p>
                                 </div>
                                 <?php endif; ?>
                                 
                                 <?php if (!empty($current_user['branch'])): ?>
-                                <div class="col-md-4 mb-3">
-                                    <div class="info-item">
-                                        <i class="bi bi-diagram-3 text-success"></i>
-                                        <div>
-                                            <small class="text-muted">Branch</small>
-                                            <p class="mb-0"><?php echo escape($current_user['branch']); ?></p>
-                                        </div>
-                                    </div>
+                                <div class="col-12 mb-2">
+                                    <small class="text-muted">Branch</small>
+                                    <p class="mb-0"><strong><?php echo escape($current_user['branch']); ?></strong></p>
                                 </div>
                                 <?php endif; ?>
                                 
                                 <?php if (!empty($current_user['semester'])): ?>
-                                <div class="col-md-4 mb-3">
-                                    <div class="info-item">
-                                        <i class="bi bi-calendar3 text-info"></i>
-                                        <div>
-                                            <small class="text-muted">Semester</small>
-                                            <p class="mb-0">Semester <?php echo escape($current_user['semester']); ?></p>
-                                        </div>
-                                    </div>
+                                <div class="col-12 mb-2">
+                                    <small class="text-muted">Semester</small>
+                                    <p class="mb-0"><strong>Semester <?php echo escape($current_user['semester']); ?></strong></p>
                                 </div>
                                 <?php endif; ?>
                             </div>
                             
                             <?php if (!empty($current_user['bio'])): ?>
-                            <div class="mt-3 pt-3 border-top">
+                            <hr>
+                            <div>
                                 <small class="text-muted">About Me</small>
-                                <p class="mb-0"><?php echo escape($current_user['bio']); ?></p>
+                                <p class="mb-0"><small><?php echo escape($current_user['bio']); ?></small></p>
                             </div>
                             <?php endif; ?>
+                            
+                            <div class="d-grid gap-2 mt-3">
+                                <a href="../profile/edit.php" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i> Edit Profile
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -200,8 +198,9 @@ include '../includes/header.php';
                             </div>
                         </div>
                     <?php endif; ?>
-                    
-                    <!-- Upcoming Events Widget -->
+                </div>
+                
+                <div class="col-lg-4">
                     <div class="card dashboard-card mb-3">
                         <div class="card-header d-flex justify-content-between align-items-center">
                             <h6 class="mb-0"><i class="bi bi-calendar-event"></i> Upcoming Events</h6>

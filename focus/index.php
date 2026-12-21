@@ -4,7 +4,7 @@ require_once '../config/database.php';
 require_once '../includes/functions.php';
 
 $user_id = $_SESSION['user_id'];
-$current_user = get_current_user($pdo);
+$current_user = get_logged_in_user($pdo);
 
 // Check for active session
 $active_session = get_active_session($pdo, $user_id);
@@ -29,8 +29,11 @@ include '../includes/header.php';
                     <p class="text-muted">Stay focused and track your study time effectively</p>
                 </div>
                 <div class="focus-header-actions">
-                    <span class="text-muted"><i class="bi bi-calendar"></i> <?php echo date('l, F j, Y'); ?></span>
-                    <a href="session_history.php" class="btn btn-outline-primary ms-3">
+                    <span class="text-muted"><i class="bi bi-calendar"></i> <span class="live-date"><?php echo date('l, F j, Y'); ?></span></span>
+                    <a href="session_statistics.php" class="btn btn-outline-primary ms-3">
+                        <i class="bi bi-graph-up"></i> Study Insights
+                    </a>
+                    <a href="session_history.php" class="btn btn-outline-primary ms-2">
                         <i class="bi bi-clock-history"></i> Study History
                     </a>
                 </div>

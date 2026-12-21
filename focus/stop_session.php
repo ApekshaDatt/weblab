@@ -68,12 +68,25 @@ try {
     }
     
     // Calculate final duration
-    $start_time = new DateTime($session['start_time']);
-    $end_time = new DateTime();
+    $timezone = new DateTimeZone('Asia/Kolkata');
+    $start_time = new DateTime($session['start_time'], $timezone);
+    $end_time = new DateTime('now', $timezone);
     $total_elapsed = $end_time->getTimestamp() - $start_time->getTimestamp();
-    $duration_seconds = max(0, $total_elapsed - $session['paused_duration']);
+    $duration_seconds = max(0, $total_elapsed - (int)$session['paused_duration']);
     
-    // Update session
+    // Debug logging
+    error_log("Debug stop_session - session_id: $session_id");
+    error_log("Debug start_time string: " . $session['start_time']);
+    error_log("Debug start_time object: " . $start_time->format('Y-m-d H:i:s'));
+    error_log("Debug end_time: " . $end_time->format('Y-m-d H:i:s'));
+    error_log("Debug start timestamp: " . $start_time->getTimestamp());
+    error_log("Debug end timestamp: " . $end_time->getTimestamp());
+    error_log("Debug total_elapsed: $total_elapsed");
+    error_log("Debug paused_duration: " . $session['paused_duration']);
+    error_log("Debug duration_seconds: $duration_seconds");
+    error_log("Debug duration_seconds type: " . gettype($duration_seconds));
+    
+    // Update session - explicit int casting
     $stmt = $pdo->prepare("
         UPDATE study_sessions 
         SET status = 'Completed',
@@ -81,7 +94,9 @@ try {
             duration_seconds = ?
         WHERE id = ?
     ");
-    $stmt->execute([$duration_seconds, $session_id]);
+    $result = $stmt->execute([(int)$duration_seconds, $session_id]);
+    error_log("Debug execute result: " . ($result ? 'true' : 'false'));
+    error_log("Debug rowCount: " . $stmt->rowCount());
     
     $pdo->commit();
     

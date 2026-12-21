@@ -3,11 +3,12 @@ require_once '../includes/auth_check.php';
 require_once '../config/database.php';
 require_once '../includes/functions.php';
 
-$current_user = get_current_user($pdo);
+$current_user = get_logged_in_user($pdo);
 
 // Get current month and year from query parameters or default to current
 $current_month = isset($_GET['month']) ? (int)$_GET['month'] : date('n');
 $current_year = isset($_GET['year']) ? (int)$_GET['year'] : date('Y');
+$current_day = isset($_GET['day']) ? (int)$_GET['day'] : date('j');
 
 // Validate month and year
 if ($current_month < 1 || $current_month > 12) {
@@ -15,6 +16,10 @@ if ($current_month < 1 || $current_month > 12) {
 }
 if ($current_year < 2000 || $current_year > 2100) {
     $current_year = date('Y');
+}
+$days_in_selected_month = cal_days_in_month(CAL_GREGORIAN, $current_month, $current_year);
+if ($current_day < 1 || $current_day > $days_in_selected_month) {
+    $current_day = 1;
 }
 
 // Get view mode (monthly, weekly, daily)
@@ -35,9 +40,24 @@ $prev_year = $current_month == 1 ? $current_year - 1 : $current_year;
 $next_month = $current_month == 12 ? 1 : $current_month + 1;
 $next_year = $current_month == 12 ? $current_year + 1 : $current_year;
 
-// Get events for the current month
-$start_date = date('Y-m-01', $first_day_of_month);
-$end_date = date('Y-m-t', $first_day_of_month);
+// Get events for the view
+if ($view_mode === 'weekly') {
+    // For weekly view, get events for the entire week containing the selected date
+    $selected_timestamp = mktime(0, 0, 0, $current_month, $current_day, $current_year);
+    $week_start = strtotime('monday this week', $selected_timestamp);
+    $week_end = strtotime('sunday this week', $selected_timestamp);
+    $start_date = date('Y-m-d', $week_start);
+    $end_date = date('Y-m-d', $week_end);
+} elseif ($view_mode === 'daily') {
+    // For daily view, get events for the selected day
+    $start_date = sprintf('%04d-%02d-%02d', $current_year, $current_month, $current_day);
+    $end_date = $start_date;
+} else {
+    // For monthly view, get events for the entire month
+    $start_date = date('Y-m-01', $first_day_of_month);
+    $end_date = date('Y-m-t', $first_day_of_month);
+}
+
 $events = get_events_by_date_range($pdo, $_SESSION['user_id'], $start_date, $end_date);
 
 // Organize events by date
@@ -85,15 +105,15 @@ include '../includes/header.php';
                     <div class="row align-items-center">
                         <div class="col-md-6">
                             <div class="btn-group" role="group">
-                                <a href="?view=monthly&month=<?php echo $current_month; ?>&year=<?php echo $current_year; ?>" 
+                                <a href="?view=monthly&month=<?php echo date('n'); ?>&year=<?php echo date('Y'); ?>" 
                                    class="btn btn-sm <?php echo $view_mode === 'monthly' ? 'btn-primary' : 'btn-outline-primary'; ?>">
                                     Monthly
                                 </a>
-                                <a href="?view=weekly&month=<?php echo $current_month; ?>&year=<?php echo $current_year; ?>" 
+                                <a href="?view=weekly&month=<?php echo date('n'); ?>&year=<?php echo date('Y'); ?>&day=<?php echo date('j'); ?>" 
                                    class="btn btn-sm <?php echo $view_mode === 'weekly' ? 'btn-primary' : 'btn-outline-primary'; ?>">
                                     Weekly
                                 </a>
-                                <a href="?view=daily&month=<?php echo $current_month; ?>&year=<?php echo $current_year; ?>" 
+                                <a href="?view=daily&month=<?php echo date('n'); ?>&year=<?php echo date('Y'); ?>&day=<?php echo date('j'); ?>" 
                                    class="btn btn-sm <?php echo $view_mode === 'daily' ? 'btn-primary' : 'btn-outline-primary'; ?>">
                                     Daily
                                 </a>
@@ -101,15 +121,15 @@ include '../includes/header.php';
                         </div>
                         <div class="col-md-6 text-end">
                             <div class="btn-group" role="group">
-                                <a href="?view=<?php echo $view_mode; ?>&month=<?php echo $prev_month; ?>&year=<?php echo $prev_year; ?>" 
+                                <a href="?view=<?php echo $view_mode; ?>&month=<?php echo $prev_month; ?>&year=<?php echo $prev_year; ?><?php echo $view_mode !== 'monthly' ? '&day=1' : ''; ?>" 
                                    class="btn btn-sm btn-outline-secondary">
                                     <i class="bi bi-chevron-left"></i> Previous
                                 </a>
-                                <a href="?view=<?php echo $view_mode; ?>&month=<?php echo date('n'); ?>&year=<?php echo date('Y'); ?>" 
+                                <a href="?view=<?php echo $view_mode; ?>&month=<?php echo date('n'); ?>&year=<?php echo date('Y'); ?>&day=<?php echo date('j'); ?>" 
                                    class="btn btn-sm btn-outline-secondary">
                                     Today
                                 </a>
-                                <a href="?view=<?php echo $view_mode; ?>&month=<?php echo $next_month; ?>&year=<?php echo $next_year; ?>" 
+                                <a href="?view=<?php echo $view_mode; ?>&month=<?php echo $next_month; ?>&year=<?php echo $next_year; ?><?php echo $view_mode !== 'monthly' ? '&day=1' : ''; ?>" 
                                    class="btn btn-sm btn-outline-secondary">
                                     Next <i class="bi bi-chevron-right"></i>
                                 </a>
@@ -193,40 +213,70 @@ include '../includes/header.php';
                 
             <?php elseif ($view_mode === 'weekly'): ?>
                 <!-- Weekly View -->
+                <?php
+                $selected_timestamp = mktime(0, 0, 0, $current_month, $current_day, $current_year);
+                $week_start = strtotime('monday this week', $selected_timestamp);
+                $week_end = strtotime('sunday this week', $selected_timestamp);
+                $week_label = date('M j', $week_start) . ' - ' . date('M j, Y', $week_end);
+                
+                // Calculate previous/next week
+                $prev_week = strtotime('-7 days', $selected_timestamp);
+                $next_week = strtotime('+7 days', $selected_timestamp);
+                ?>
                 <div class="card">
-                    <div class="card-header">
-                        <h4 class="mb-0">Week View - <?php echo $month_name; ?></h4>
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">Week of <?php echo $week_label; ?></h4>
+                        <div class="btn-group btn-group-sm">
+                            <a href="?view=weekly&month=<?php echo date('n', $prev_week); ?>&year=<?php echo date('Y', $prev_week); ?>&day=<?php echo date('j', $prev_week); ?>" 
+                               class="btn btn-outline-secondary">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                            <a href="?view=weekly" class="btn btn-outline-secondary">This Week</a>
+                            <a href="?view=weekly&month=<?php echo date('n', $next_week); ?>&year=<?php echo date('Y', $next_week); ?>&day=<?php echo date('j', $next_week); ?>" 
+                               class="btn btn-outline-secondary">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </div>
                     </div>
                     <div class="card-body">
-                        <div class="alert alert-info">
-                            <i class="bi bi-info-circle"></i> Weekly view shows events for the current week.
-                        </div>
                         <?php
-                        $start_of_week = strtotime('monday this week', $first_day_of_month);
                         for ($i = 0; $i < 7; $i++) {
-                            $day_timestamp = strtotime("+$i days", $start_of_week);
+                            $day_timestamp = strtotime("+$i days", $week_start);
                             $day_date = date('Y-m-d', $day_timestamp);
                             $day_name = date('l, F j', $day_timestamp);
+                            $is_today = $day_date === date('Y-m-d');
                             $day_events = $events_by_date[$day_date] ?? [];
                             ?>
-                            <div class="mb-4">
-                                <h5><?php echo $day_name; ?></h5>
+                            <div class="mb-4 <?php echo $is_today ? 'border-start border-primary border-3 ps-3' : ''; ?>">
+                                <h5>
+                                    <?php echo $day_name; ?>
+                                    <?php if ($is_today): ?>
+                                        <span class="badge bg-primary">Today</span>
+                                    <?php endif; ?>
+                                </h5>
                                 <?php if (count($day_events) > 0): ?>
                                     <?php foreach ($day_events as $event): ?>
-                                        <div class="event-item mb-2">
+                                        <div class="event-item mb-2 p-2 border-start border-3" 
+                                             style="border-color: <?php echo escape(get_event_color($event['event_type'])); ?> !important;">
                                             <a href="event_details.php?id=<?php echo $event['id']; ?>" class="text-decoration-none">
                                                 <div class="d-flex align-items-start">
-                                                    <div class="event-time-badge" style="background-color: <?php echo escape(get_event_color($event['event_type'])); ?>;">
-                                                        <?php echo $event['is_all_day'] ? 'All Day' : format_time_only($event['start_datetime']); ?>
+                                                    <div class="me-3">
+                                                        <span class="badge" style="background-color: <?php echo escape(get_event_color($event['event_type'])); ?>;">
+                                                            <?php echo $event['is_all_day'] ? 'All Day' : format_time_only($event['start_datetime']); ?>
+                                                        </span>
                                                     </div>
-                                                    <div class="ms-3 flex-grow-1">
-                                                        <h6 class="mb-1"><?php echo escape($event['title']); ?></h6>
+                                                    <div class="flex-grow-1">
+                                                        <h6 class="mb-1">
+                                                            <i class="bi <?php echo get_event_icon($event['event_type']); ?>"></i>
+                                                            <?php echo escape($event['title']); ?>
+                                                        </h6>
                                                         <small class="text-muted">
-                                                            <span class="badge <?php echo get_event_color($event['event_type']); ?>">
-                                                                <?php echo escape($event['event_type']); ?>
-                                                            </span>
+                                                            <?php echo escape($event['event_type']); ?>
                                                             <?php if ($event['subject_name']): ?>
                                                                 • <?php echo escape($event['subject_name']); ?>
+                                                            <?php endif; ?>
+                                                            <?php if ($event['location']): ?>
+                                                                • <i class="bi bi-geo-alt"></i> <?php echo escape($event['location']); ?>
                                                             <?php endif; ?>
                                                         </small>
                                                     </div>
@@ -235,7 +285,7 @@ include '../includes/header.php';
                                         </div>
                                     <?php endforeach; ?>
                                 <?php else: ?>
-                                    <p class="text-muted">No events scheduled</p>
+                                    <p class="text-muted mb-0">No events scheduled</p>
                                 <?php endif; ?>
                             </div>
                         <?php } ?>
@@ -244,23 +294,49 @@ include '../includes/header.php';
                 
             <?php else: ?>
                 <!-- Daily View -->
+                <?php
+                $selected_date = sprintf('%04d-%02d-%02d', $current_year, $current_month, $current_day);
+                $selected_timestamp = mktime(0, 0, 0, $current_month, $current_day, $current_year);
+                $date_label = date('l, F j, Y', $selected_timestamp);
+                $is_today = $selected_date === date('Y-m-d');
+                
+                // Calculate previous/next day
+                $prev_day = strtotime('-1 day', $selected_timestamp);
+                $next_day = strtotime('+1 day', $selected_timestamp);
+                ?>
                 <div class="card">
-                    <div class="card-header">
-                        <h4 class="mb-0">Today - <?php echo date('l, F j, Y'); ?></h4>
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <?php echo $date_label; ?>
+                            <?php if ($is_today): ?>
+                                <span class="badge bg-primary">Today</span>
+                            <?php endif; ?>
+                        </h4>
+                        <div class="btn-group btn-group-sm">
+                            <a href="?view=daily&month=<?php echo date('n', $prev_day); ?>&year=<?php echo date('Y', $prev_day); ?>&day=<?php echo date('j', $prev_day); ?>" 
+                               class="btn btn-outline-secondary">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                            <a href="?view=daily" class="btn btn-outline-secondary">Today</a>
+                            <a href="?view=daily&month=<?php echo date('n', $next_day); ?>&year=<?php echo date('Y', $next_day); ?>&day=<?php echo date('j', $next_day); ?>" 
+                               class="btn btn-outline-secondary">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </div>
                     </div>
                     <div class="card-body">
                         <?php
-                        $today_date = date('Y-m-d');
-                        $today_events = $events_by_date[$today_date] ?? [];
+                        $daily_events = $events_by_date[$selected_date] ?? [];
                         
-                        if (count($today_events) > 0):
-                            foreach ($today_events as $event):
+                        if (count($daily_events) > 0):
+                            foreach ($daily_events as $event):
                         ?>
                             <div class="event-card mb-3">
-                                <div class="card">
+                                <div class="card border-start border-3" 
+                                     style="border-color: <?php echo escape(get_event_color($event['event_type'])); ?> !important;">
                                     <div class="card-body">
                                         <div class="d-flex justify-content-between align-items-start">
-                                            <div>
+                                            <div class="flex-grow-1">
                                                 <h5>
                                                     <i class="bi <?php echo get_event_icon($event['event_type']); ?>" 
                                                        style="color: <?php echo escape(get_event_color($event['event_type'])); ?>;"></i>
@@ -274,7 +350,7 @@ include '../includes/header.php';
                                                         <span class="badge bg-secondary"><?php echo escape($event['subject_name']); ?></span>
                                                     <?php endif; ?>
                                                 </p>
-                                                <p class="text-muted mb-0">
+                                                <p class="text-muted mb-2">
                                                     <i class="bi bi-clock"></i>
                                                     <?php if ($event['is_all_day']): ?>
                                                         All Day Event
@@ -290,9 +366,15 @@ include '../includes/header.php';
                                                         <i class="bi bi-geo-alt"></i> <?php echo escape($event['location']); ?>
                                                     </p>
                                                 <?php endif; ?>
+                                                <?php if ($event['description']): ?>
+                                                    <p class="text-muted mt-2 mb-0">
+                                                        <?php echo nl2br(escape(substr($event['description'], 0, 150))); ?>
+                                                        <?php echo strlen($event['description']) > 150 ? '...' : ''; ?>
+                                                    </p>
+                                                <?php endif; ?>
                                             </div>
-                                            <a href="event_details.php?id=<?php echo $event['id']; ?>" class="btn btn-sm btn-outline-primary">
-                                                View Details
+                                            <a href="event_details.php?id=<?php echo $event['id']; ?>" class="btn btn-sm btn-outline-primary ms-3">
+                                                <i class="bi bi-eye"></i> Details
                                             </a>
                                         </div>
                                     </div>
@@ -304,8 +386,8 @@ include '../includes/header.php';
                         ?>
                             <div class="text-center py-5">
                                 <i class="bi bi-calendar-x" style="font-size: 3rem; color: var(--text-muted);"></i>
-                                <p class="text-muted mt-3">No events scheduled for today</p>
-                                <a href="add_event.php" class="btn btn-primary mt-2">
+                                <p class="text-muted mt-3">No events scheduled for this day</p>
+                                <a href="add_event.php?date=<?php echo $selected_date; ?>" class="btn btn-primary mt-2">
                                     <i class="bi bi-plus-circle"></i> Add Event
                                 </a>
                             </div>
